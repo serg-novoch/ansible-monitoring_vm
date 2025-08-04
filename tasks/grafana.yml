@@ -1,0 +1,16 @@
+- name: Скачивание и установка Grafana
+  get_url:
+    url: "{{ grafana_url }}"
+    dest: /tmp/grafana.deb
+
+- name: Install the downloaded .deb package
+  become: true
+  apt:
+    deb: "/tmp/grafana.deb"
+    state: present
+
+- name: Включить и запустить Grafana
+  systemd:
+    name: grafana-server
+    enabled: true
+    state: started

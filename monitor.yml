@@ -1,0 +1,10 @@
+- name: Установка сервера мониторинга
+  hosts: monitor
+  become: yes
+  roles:
+    - monitor
+
+  handlers:
+    - name: Reload systemd
+      ansible.builtin.systemd:
+        daemon_reload: yes

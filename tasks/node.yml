@@ -1,0 +1,46 @@
+---
+
+- name: Создание пользователя node_exporter
+  user:
+    name: node_exporter
+    shell: /sbin/nologin
+
+
+- name: Скачиваем Node Exporter
+  get_url:
+    url: "{{ node_url }}"
+    dest: /tmp/node_exporter.tar.gz
+
+- name: Распаковываем архив
+  unarchive:
+    src: /tmp/node_exporter.tar.gz
+    dest: /usr/local/bin/
+    remote_src: yes
+
+- name: Перемещаем бинарник
+  copy:
+    remote_src: yes
+    src: /usr/local/bin/node_exporter-1.9.1.linux-amd64/node_exporter
+    dest: /usr/local/bin/node_exporter
+    mode: '0755'
+
+- name: Создаем systemd unit
+  copy:
+    dest: /etc/systemd/system/node_exporter.service
+    content: |
+          [Unit]
+          Description=Node Exporter
+          After=network.target
+
+          [Service]
+          ExecStart=/usr/local/bin/node_exporter
+          Restart=always
+
+          [Install]
+          WantedBy=default.target
+
+- name: Запускаем и включаем сервис
+  systemd:
+    name: node_exporter
+    enabled: yes
+    state: started

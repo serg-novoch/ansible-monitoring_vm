@@ -1,0 +1,21 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for monitor
+- name: Установка зависимостей
+  apt:
+    name: "{{ item }}"
+    state: present
+    update_cache: yes
+  loop:
+    - wget
+    - curl
+    - gnupg2
+
+- name: Установка Prometheus
+  import_tasks: prometheus.yml
+
+- name: Установка Grafana
+  import_tasks: grafana.yml
+
+- name: Установка nodeexplorer
+  import_tasks: node.yml
